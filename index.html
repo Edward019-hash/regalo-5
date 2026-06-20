@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Heart Particle - Edward-Night</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background-color: #0a0015; /* CAMBIO: Fondo morado oscuro */
+      font-family: "Arial", sans-serif;
+    }
+    #controls-container {
+      position: fixed;
+      top: 20px;
+      left: 20px;
+      z-index: 100;
+    }
+    #toggle-controls, #toggle-fullscreen {
+      background: rgba(26, 0, 51, 0.8); /* CAMBIO: Fondo morado oscuro */
+      color: #d4bfff; /* CAMBIO: Texto morado claro */
+      border: 2px solid #b388ff; /* CAMBIO: Borde morado */
+      padding: 10px 15px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 5px;
+      backdrop-filter: blur(5px);
+      transition: all 0.3s ease;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    #toggle-controls:hover, #toggle-fullscreen:hover {
+      background: rgba(124, 77, 255, 0.3);
+      box-shadow: 0 0 30px rgba(179, 136, 255, 0.2);
+    }
+    #toggle-fullscreen {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      z-index: 100;
+    }
+    #controls {
+      background: rgba(10, 0, 21, 0.85); /* CAMBIO: Fondo morado oscuro translúcido */
+      padding: 20px;
+      border-radius: 15px;
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(179, 136, 255, 0.2);
+      box-shadow: 0 0 40px rgba(179, 136, 255, 0.1);
+      min-width: 220px;
+    }
+    .control-group {
+      margin: 12px 0;
+      display: flex;
+      align-items: center;
+      color: #d4bfff; /* CAMBIO: Texto morado claro */
+      font-family: 'Arial', sans-serif;
+    }
+    .control-group label {
+      width: 80px;
+      font-size: 0.9rem;
+      font-weight: bold;
+      text-shadow: 0 0 20px rgba(179, 136, 255, 0.2);
+    }
+    .control-group input[type="range"] {
+      flex-grow: 1;
+      margin-left: 10px;
+      accent-color: #b388ff; /* CAMBIO: Color del slider morado */
+      background: transparent;
+    }
+    .control-group select {
+      flex-grow: 1;
+      margin-left: 10px;
+      background: rgba(26, 0, 51, 0.8);
+      color: #d4bfff;
+      border: 1px solid #b388ff;
+      border-radius: 5px;
+      padding: 5px;
+    }
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+
+    /* NUEVO: Estilo del texto central */
+    .center-text {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 48px;
+      color: #d4bfff; /* CAMBIO: Texto morado claro */
+      z-index: 50;
+      pointer-events: none;
+      font-family: 'Great Vibes', 'Dancing Script', cursive, sans-serif;
+      text-shadow: 
+        0 0 30px rgba(179, 136, 255, 0.6),
+        0 0 60px rgba(179, 136, 255, 0.3),
+        0 0 90px rgba(179, 136, 255, 0.1);
+      animation: pulseText 2s ease-in-out infinite alternate;
+      letter-spacing: 4px;
+    }
+
+    @keyframes pulseText {
+      0% {
+        text-shadow: 
+          0 0 30px rgba(179, 136, 255, 0.6),
+          0 0 60px rgba(179, 136, 255, 0.3);
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        text-shadow: 
+          0 0 50px rgba(179, 136, 255, 1),
+          0 0 80px rgba(179, 136, 255, 0.6),
+          0 0 120px rgba(179, 136, 255, 0.3);
+        transform: translate(-50%, -50%) scale(1.05);
+      }
+    }
+
+    /* NUEVO: Créditos de Edward-Night */
+    .footer-credit {
+      position: fixed;
+      bottom: 20px;
+      right: 25px;
+      z-index: 50;
+      color: #b388ff;
+      font-family: 'Arial', sans-serif;
+      font-size: 0.9rem;
+      text-shadow: 0 0 20px rgba(179, 136, 255, 0.4);
+      letter-spacing: 2px;
+      background: rgba(10, 0, 21, 0.6);
+      padding: 5px 15px;
+      border-radius: 20px;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(179, 136, 255, 0.15);
+      opacity: 0;
+      animation: fadeInCredit 2s ease-in 3s forwards;
+      pointer-events: none;
+    }
+
+    @keyframes fadeInCredit {
+      to { opacity: 1; }
+    }
+
+    @media (max-width: 600px) {
+      .footer-credit {
+        font-size: 0.7rem;
+        padding: 4px 12px;
+        bottom: 15px;
+        right: 15px;
+      }
+      .center-text {
+        font-size: 32px;
+        letter-spacing: 2px;
+      }
+      #toggle-controls, #toggle-fullscreen {
+        padding: 8px 12px;
+        font-size: 0.8rem;
+      }
+      #controls {
+        min-width: 160px;
+        padding: 15px;
+      }
+      .control-group label {
+        font-size: 0.8rem;
+        width: 60px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div id="controls-container">
+    <button id="toggle-controls">💜 Controls 💜</button> <!-- CAMBIO: Emoji morado -->
+    <button id="toggle-fullscreen">💜 Full Screen 💜</button> <!-- CAMBIO: Emoji morado -->
+    <div id="controls">
+      <div class="control-group">
+        <label for="particleCount">Particles:</label>
+        <input type="range" id="particleCount" min="10" max="300" value="100" />
+      </div>
+      <div class="control-group">
+        <label for="particleSize">Size:</label>
+        <input type="range" id="particleSize" min="1" max="10" value="3" />
+      </div>
+      <div class="control-group">
+        <label for="speed">Speed:</label>
+        <input type="range" id="speed" min="0.1" max="5" step="0.1" value="1" />
+      </div>
+    </div>
+  </div>
+  <canvas id="canvas"></canvas>
+  
+  <!-- Texto central con emoji morado -->
+  <div class="center-text">💜 Te amo ♡ 💜</div> <!-- CAMBIO: Emoji morado -->
+
+  <!-- CRÉDITOS DE EDWARD-NIGHT -->
+  <div class="footer-credit">✨ Hecho por Edward-Night ✨</div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let w, h;
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    function heartShape(t) {
+      const x = 16 * Math.pow(Math.sin(t), 3);
+      const y =
+        13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
+      return { x, y };
+    }
+
+    class Particle {
+      constructor() {
+        this.init();
+      }
+      init() {
+        this.t = Math.random() * Math.PI * 2;
+        const { x, y } = heartShape(this.t);
+        this.x = w / 2 + x * 10;
+        this.y = h / 2 - y * 10;
+        this.size = parseFloat(particleSizeInput.value);
+        this.speed = parseFloat(speedInput.value);
+        this.angle = Math.random() * Math.PI * 2;
+        this.velocity = Math.random() * 2 + 0.5;
+        // CAMBIO: Colores en tonos morados
+        const hue = 270 + Math.random() * 60; // 270-330 (morados)
+        this.color = `hsl(${hue}, 100%, 70%)`;
+      }
+      update() {
+        this.x += Math.cos(this.angle) * this.velocity * this.speed;
+        this.y += Math.sin(this.angle) * this.velocity * this.speed;
+        if (
+          this.x < 0 || this.x > w ||
+          this.y < 0 || this.y > h
+        ) this.init();
+      }
+      draw() {
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fillStyle = this.color;
+        ctx.shadowColor = this.color; // CAMBIO: Sombra del color de la partícula
+        ctx.shadowBlur = 15;
+        ctx.fill();
+        ctx.shadowBlur = 0;
+      }
+    }
+
+    const particleCountInput = document.getElementById("particleCount");
+    const particleSizeInput = document.getElementById("particleSize");
+    const speedInput = document.getElementById("speed");
+
+    let particles = [];
+    function createParticles() {
+      particles = [];
+      const count = parseInt(particleCountInput.value);
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle());
+      }
+    }
+    createParticles();
+
+    function animate() {
+      // CAMBIO: Fondo con rastro morado
+      ctx.fillStyle = "rgba(10, 0, 21, 0.15)"; // Rastro morado oscuro
+      ctx.fillRect(0, 0, w, h);
+      for (let p of particles) {
+        p.update();
+        p.draw();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    particleCountInput.addEventListener("input", createParticles);
+    particleSizeInput.addEventListener("input", () => {
+      for (let p of particles) p.size = parseFloat(particleSizeInput.value);
+    });
+    speedInput.addEventListener("input", () => {
+      for (let p of particles) p.speed = parseFloat(speedInput.value);
+    });
+
+    const toggleBtn = document.getElementById("toggle-controls");
+    const controls = document.getElementById("controls");
+    toggleBtn.onclick = () => {
+      controls.style.display = controls.style.display === "none" ? "block" : "none";
+    };
+
+    const fullscreenBtn = document.getElementById("toggle-fullscreen");
+    fullscreenBtn.onclick = () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+      } else {
+        document.exitFullscreen();
+      }
+    };
+  </script>
+</body>
+</html>
